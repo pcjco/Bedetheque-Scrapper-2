@@ -132,7 +132,7 @@ SERIE_URL_PATTERN = r'<a href="([^"]+?)">(?:(?!</a>).)+?<span class="bdt-liste-l
 INFOS_ALBUMS_PATTERN = r'<dl class="bdt-sheet">.+?</div>'
 INFOS_ALBUMS = re.compile(INFOS_ALBUMS_PATTERN, re.IGNORECASE | re.DOTALL)
 
-SERIE_ORIGIN_PATTERN = r'<li[^>]*title="Origine de la série">([^<>]+?)<'
+SERIE_ORIGIN_PATTERN = r'<li[^>]*title="Origine de la série"[^>]*>(?:<[^>]+>\s*)*([^<]+?)\s*</li>'
 SERIE_ORIGIN = re.compile(SERIE_ORIGIN_PATTERN, re.IGNORECASE)
 
 SERIE_LANGUE_PATTERN = r'<li[^<>]+?(?<="Langue de parution").+?class="bdt-sh-flag"[^<>]+?>([^<>]+?)<'
@@ -3360,10 +3360,10 @@ def Trans(nWord):
 
 def cleanARTICLES(s):
 
-    ns = re.search(r"^(" + ARTICLES.replace(',','|') + ")\s*(?<=['\s])((?=[^/\r\n\(:\,!]*(?:\s[-–]\s))[^-–\r\n]*|.[^/\r\n\(:\,!]*)", s, re.IGNORECASE)
+    ns = re.search(r"^(Le|La|Les|L'|The)\s*(?<=['\s])((?=[^/\r\n\(:\,!]*(?:\s[-–]\s))(?:(?!\s[-–]\s).)*?(?=\s[-–]\s|$))", s, re.IGNORECASE)
     if ns:
         s = ns.group(2).strip()
-    ns2 = re.search(r"^[#]*(.(?=[^/\r\n\(:\,!]*(?:\s[-–]\s))[^-–\r\n]*|.[^/\r\n\(:\,!]*)", s, re.IGNORECASE)
+    ns2 = re.search(r"^[#]*(.(?=[^/\r\n\(:\,!]*(?:\s[-–]\s))(?:(?!\s[-–]\s).)*?(?=\s[-–]\s|$)|.[^/\r\n\(:\,!]*)", s, re.IGNORECASE)
     if ns2:
         s = ns2.group(1).strip()
 
@@ -3371,7 +3371,7 @@ def cleanARTICLES(s):
 
 def formatARTICLES(s):
 
-    ns = re.sub(r"^(" + ARTICLES.replace(',','|') + ")\s*(?<=['\s])((?=[^(]*(?:\s[-–:]\s))[^-–:\r\n]*|[^\(/\r\n]*)(?![-–:/\(])\s*([^\r\n]*)", r"\2 (\1) \3", s, re.IGNORECASE)
+    ns = re.sub(r"^(" + ARTICLES.replace(',','|') + ")\s*(?<=['\s])((?=[^(]*(?:\s[-–:]\s))(?=\s[-–]\s)*|[^\(/\r\n]*)(?![-–:/\(])\s*([^\r\n]*)", r"\2 (\1) \3", s, re.IGNORECASE)
     if ns:
         s = Capitalize(ns.strip())
 
